@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Оновлює блок «Останні випуски» в index.html з RSS-стрічки YouTube-каналу.
+"""Оновлює блок «Останні випуски» в index.html і en/index.html з RSS-стрічки YouTube-каналу.
 
 Запускається з GitHub Actions (.github/workflows/update-episodes.yml).
 Лише стандартна бібліотека Python, без ключів і залежностей.
 
-  python3 scripts/update_episodes.py            # оновити index.html
+  python3 scripts/update_episodes.py            # оновити index.html і en/index.html
   python3 scripts/update_episodes.py --feed F   # взяти RSS із локального файлу (для перевірки)
 """
 import argparse
@@ -20,13 +20,17 @@ from datetime import datetime
 HANDLE = os.environ.get("CHANNEL_HANDLE", "church_and_culture")
 CHANNEL_ID = os.environ.get("CHANNEL_ID", "")  # UC…; якщо порожньо — визначаємо за @handle
 COUNT = int(os.environ.get("EPISODE_COUNT", "3"))
-INDEX = os.path.join(os.path.dirname(__file__), "..", "index.html")
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+PAGES = {"uk": os.path.join(ROOT, "index.html"), "en": os.path.join(ROOT, "en", "index.html")}
 START = re.compile(r"(<!-- EPISODES:START[^>]*-->\n)(.*?)(<!-- EPISODES:END -->)", re.S)
 UA = {"User-Agent": "Mozilla/5.0 (tserkvokultura site updater)", "Accept-Language": "uk,en;q=0.8"}
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
       "media": "http://search.yahoo.com/mrss/"}
 MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня",
           "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"]
+MONTHS_EN = ["January", "February", "March", "April", "May", "June",
+             "July", "August", "September", "October", "November", "December"]
+PLAY = {"uk": "Відтворити випуск «{}»", "en": "Play episode “{}”"}
 
 
 def get(url):
@@ -76,23 +80,28 @@ def parse(feed_xml):
     return items
 
 
-def ua_date(iso):
+def fmt_date(iso, lang):
     d = datetime.strptime(iso, "%Y-%m-%d")
+    if lang == "en":
+        return f"{MONTHS_EN[d.month - 1]} {d.day}, {d.year}"
     return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
 
 
-def render(items):
+def render(items, lang="uk"):
+    # Назви випусків українською, тож на англійській сторінці позначаємо їх lang="uk"
+    title_lang = ' lang="uk"' if lang != "uk" else ""
     out = []
     for i, it in enumerate(items):
         t = html.escape(it["title"], quote=True)
+        label = PLAY[lang].format(t)
         out.append(
             f'      <div class="rv episode" style="--d:{(i % 3) * 120}ms">\n'
-            f'        <button class="yt" type="button" data-yt="{it["id"]}" data-yt-title="{t}" aria-label="Відтворити випуск «{t}»">\n'
+            f'        <button class="yt" type="button" data-yt="{it["id"]}" data-yt-title="{t}" aria-label="{label}">\n'
             f'          <img src="https://i.ytimg.com/vi/{it["id"]}/hqdefault.jpg" width="480" height="360" alt="" loading="lazy"><span class="play" aria-hidden="true"></span>\n'
             f'        </button>\n'
             f'        <div>\n'
-            f'          <p class="episode-meta"><time datetime="{it["date"]}">{ua_date(it["date"])}</time></p>\n'
-            f'          <p class="episode-title">{t}</p>\n'
+            f'          <p class="episode-meta"><time datetime="{it["date"]}">{fmt_date(it["date"], lang)}</time></p>\n'
+            f'          <p class="episode-title"{title_lang}>{t}</p>\n'
             f'        </div>\n'
             f'      </div>\n')
     return "".join(out)
@@ -122,17 +131,21 @@ def main():
     if not picked:
         sys.exit("У стрічці немає відео — index.html не змінюю.")
 
-    page = open(INDEX, encoding="utf-8").read()
-    if not START.search(page):
-        sys.exit("У index.html немає міток EPISODES:START / EPISODES:END.")
-    new = START.sub(lambda m: m.group(1) + render(picked) + m.group(3), page, count=1)
-    if new == page:
+    changed = []
+    for lang, path in PAGES.items():
+        page = open(path, encoding="utf-8").read()
+        if not START.search(page):
+            sys.exit(f"У {path} немає міток EPISODES:START / EPISODES:END.")
+        new = START.sub(lambda m: m.group(1) + render(picked, lang) + m.group(3), page, count=1)
+        if new != page:
+            open(path, "w", encoding="utf-8").write(new)
+            changed.append(os.path.relpath(path, ROOT))
+    if not changed:
         print("Нових випусків немає.")
         return
-    open(INDEX, "w", encoding="utf-8").write(new)
     for it in picked:
         print(f"{it['date']}  {it['id']}  {it['title']}")
-    print("index.html оновлено.")
+    print("Оновлено: " + ", ".join(changed))
 
 
 if __name__ == "__main__":

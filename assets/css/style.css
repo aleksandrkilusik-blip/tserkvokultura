@@ -43,6 +43,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .logo img { height: 40px; width: auto; }
 .header-link { font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; }
 .header-link:hover { color: #fff; }
+.header-right { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Перемикач мов */
+.lang { display: flex; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .18); }
+.lang a { min-width: 40px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-align: center; text-decoration: none; color: var(--muted); transition: background-color .25s, color .25s; }
+.lang a:hover { color: #fff; }
+.lang a[aria-current="page"] { background: var(--orange); color: #fff; }
 
 /* Обкладинка */
 .hero { position: relative; overflow: hidden; }
@@ -53,6 +60,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (min-width: 768px) { .hero-inner { padding-top: 256px; padding-bottom: 80px; } }
 .hero h1 { margin-top: 20px; }
 .wordmark { width: 100%; max-width: 720px; height: auto; }
+.hero-note { margin-top: 16px; font-size: 14px; color: var(--dim); }
 .hero-sub { margin-top: 24px; max-width: 42rem; font-size: clamp(18px, 2.2vw, 20px); color: rgba(255, 255, 255, .85); }
 
 .tag { display: inline-block; padding: 8px 16px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .15em; background: var(--orange); transform: rotate(-1deg); }
