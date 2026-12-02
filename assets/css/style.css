@@ -61,9 +61,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero h1 { margin-top: 20px; }
 .wordmark { width: 100%; max-width: 720px; height: auto; }
 /* Англійська версія: велика назва Church&Culture, український логотип менший під нею */
-.title-en { font-size: clamp(44px, 9vw, 104px); font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; line-height: .95; }
-.title-en > span { white-space: nowrap; }
-.title-en .amp { color: var(--orange); }
+.title-en img { width: 100%; max-width: 340px; height: auto; }
+@media (min-width: 768px) { .title-en img { max-width: 860px; } }
 .wordmark--sm { max-width: 260px; margin-top: 20px; opacity: .85; }
 .hero-note { margin-top: 16px; font-size: 14px; color: var(--dim); }
 .hero-sub { margin-top: 24px; max-width: 42rem; font-size: clamp(18px, 2.2vw, 20px); color: rgba(255, 255, 255, .85); }
