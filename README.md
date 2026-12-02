@@ -22,7 +22,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 
 ## Дві мови
 
-Українська версія — `index.html`, англійська — `en/index.html` (адреса `…/tserkvokultura/en/`). Перемикач **UA | EN** у шапці обох сторінок. Змінюючи текст на одній сторінці, оновіть і другу.
+Українська версія — `index.html`, англійська — `en/index.html` (адреса `…/tserkvokultura/en/`). Перемикач **UA | EN** у шапці обох сторінок. В англійській версії назва подкасту — **Church&Culture** (великий текстовий заголовок), а український логотип-напис стоїть менше під ним. Змінюючи текст на одній сторінці, оновіть і другу.
 
 ## Випуски оновлюються автоматично
 
@@ -40,7 +40,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 
 ## Кеш браузера
 
-Стилі підключені як `style.css?v=3`. Після змін у `assets/css/style.css` збільште номер (`?v=4` …) в `index.html`, `en/index.html` і `404.html`, інакше браузери можуть показувати старий CSS.
+Стилі підключені як `style.css?v=4`. Після змін у `assets/css/style.css` збільште номер (`?v=5` …) в `index.html`, `en/index.html` і `404.html`, інакше браузери можуть показувати старий CSS.
 
 ## Перегляд локально
 
